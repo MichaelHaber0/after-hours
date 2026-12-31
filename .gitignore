@@ -1,0 +1,12 @@
+*
+!.gitignore
+!README.md
+!build.mjs
+!package.json
+!package-lock.json
+!src/
+!src/**
+!server/
+!server/**
+!.github/
+!.github/**

@@ -1,0 +1,39 @@
+# Every change pushed to main rebuilds the game and puts it on https://4-20.duckdns.org
+name: Publish the game
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: publish
+  cancel-in-progress: true
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: node build.mjs
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: site
+      - name: Put the new game on the site
+        working-directory: site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp ../dist/after-hours.html index.html
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add index.html
+          if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
+          git commit -m "Publish ${GITHUB_SHA::7}"
+          git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
