@@ -85,6 +85,7 @@ export function createShip({ scene, camera, player: P, keys, ui, audio, net, hit
     vel.lerp(want, Math.min(1, dt * 2.6));
     pos.addScaledVector(vel, dt);
     pos.x = clamp(pos.x, bounds.x0 + 4, bounds.x1 - 4); pos.z = clamp(pos.z, bounds.z0 + 4, bounds.z1 - 4);
+    G.keepOut?.(pos);   // some places cannot be flown into
     if (mode === 'flying') {
       const floor = height(pos.x, pos.z) + FLOOR;
       if (pos.y < floor) pos.y = Math.min(floor, pos.y + dt * 12);

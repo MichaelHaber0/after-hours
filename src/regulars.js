@@ -217,7 +217,7 @@ export function createRegulars({ scene, player, audio, ui, bubble, hits, puff, g
   const yell = () => `${pick(SHOUT)}, KING!`;
   let baumTo = [-4, 7], dripT = 0;
   baum.take = (it, useUp) => { useUp(); baum.hold = { m: inHand(baum, it), t: 2.6, it }; rip(it); bubble(baum, 'YOU ARE TOO GENEROUS, KING!'); ui.toast(`You passed the ${it.name} to Baum.`); };
-  spot(baum, 'Baum', 2.4, 1.1, () => bubble(baum, yell()));
+  spot(baum, 'Baum', 2.4, 1.1, () => bubble(baum, 'NO, YOU CAN\'T COME IN MY HOUSE! YOU COULD CHILL ON MY PORCH THO, KING!'));
 
   /* ----- Joco and his aura, and Elliot, who is never far behind it ----- */
   const joco = place(person({ skin: '#d6a07a', shirt: '#15161c', pants: '#23252e', shoes: '#f5f5f5', hair: '#2b1a0e', name: 'Joco', color: '#d9a8ff', y: 2.4 }), -24, 7.2);

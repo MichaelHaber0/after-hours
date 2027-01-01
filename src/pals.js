@@ -7,7 +7,7 @@ const CALF_SPOTS = [[152, 8, 'near the pier'], [-146, 34, 'by Mirror Lake'], [-1
   [-80, 98, "on Alc's lawn"], [134, -52, 'down on Driftwood Beach'], [21, -47, 'by the basketball court'], [26, 30, 'in Fountain Park'], [-92, 34, 'out by the gun store'], [66, 70, 'behind the casino']];
 const BAG_SPOTS = [[-44, 8], [-12, -8], [18, 9], [40, -8], [72, -20], [-70, -8], [100, 8], [-20, 34], [44, 36], [-44, 63], [20, 63], [-92, 8], [-64, 30], [64, 30]];
 const CARL_AT = [-20, -8.4];
-const LOOP = [[-100, 6.6], [110, 6.6], [110, -6.6], [-100, -6.6]], PACE = 4.6;
+const LOOP = [[-12, 199], [52, 199], [52, 270], [-12, 270]], PACE = 4.6;
 const BAGS = 3;
 
 export const std = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .7, ...o });
@@ -69,7 +69,7 @@ function buildAri() {
   for (const x of [-.19, .19]) put(body, tube(.05, .06), rivet, x, 1.92, 0).rotation.z = Math.PI / 2;
   const limb = (x, y, len, r, end) => { const p = new THREE.Group(); p.position.set(x, y, 0); body.add(p); put(p, ball(r * 1.35), dark, 0, 0, 0); put(p, tube(r, len), iron, 0, -len / 2, 0); put(p, box(...end), dark, 0, -len - .02, end[2] / 4); return p; };
   const arms = [-1, 1].map((s) => limb(s * .4, 1.56, .68, .075, [.14, .14, .14])), legs = [-1, 1].map((s) => limb(s * .16, .84, .76, .095, [.18, .13, .34]));
-  g.add(label('Ari', '#d8dde4', 2.45));
+  g.add(label('Ari Baum', '#d8dde4', 2.45));
   return { g, body, arms, legs };
 }
 function buildBag() {
@@ -118,7 +118,8 @@ export function createPals({ scene, player, ui, audio, hits, save, bubble }) {
 
   /* ----- Ari ----- */
   function talkAri() {
-    const a = ariState(), title = 'Ari <span class="muted">· made of iron, never stops</span>';
+    const a = ariState(), title = 'Ari Baum <span class="muted">· made of iron, never stops</span>';
+    bubble({ g: ari.g }, 'No, you can\'t come in my house. You could chill on my porch tho.');
     if (a.st === 'idle') {
       if (a.cool > 0) return ui.choice(title, '"Still counting the last lot. Cannot stop. Never stop. Come back in a minute."', [['Keep running']]);
       return ui.choice(title, '"Cannot stop. Iron rusts if it stops. Three people owe me money and they will not run with me. Go collect it, catch me, and I pay you DOUBLE whatever you bring."', [

@@ -12,7 +12,7 @@ import { inNew } from './newterrain.js';
 export const BOUNDS = { x0: -855, x1: 215, z0: -446, z1: 440 };
 /* sealed rooms live far off the west edge; the only way in is through a secret */
 export const inDim = (x, z) => x < -1090 && x > -1270 && Math.abs(z) < 580;
-export const POCKETS = [[-1345, -1295, -325, -275], [-1345, -1295, 205, 255], [-1345, -1295, -85, -35], [-1345, -1295, -165, -115], [-1088, -942, -373, -227], [-1088, -942, -73, 73], [-1088, -942, 227, 373]]; /* little private rooms, far off the map */
+export const POCKETS = [[-1345, -1295, -325, -275], [-1345, -1295, 205, 255], [-1345, -1295, -85, -35], [-1345, -1295, -165, -115], [-1088, -942, -373, -227], [-1088, -942, -73, 73], [-1088, -942, 227, 373], [-1040, -990, 425, 680]]; /* little private rooms, far off the map */
 export const inPocket = (x, z) => POCKETS.some(([x0, x1, z0, z1]) => x > x0 && x < x1 && z > z0 && z < z1) || (x < -1345 && x > -1455 && (Math.abs(z) < 450 || (Math.abs(z) > 480 && Math.abs(z) < 620))) || inDim(x, z);
 export const inBounds = (x, z) => (x >= BOUNDS.x0 && x <= BOUNDS.x1 && z >= BOUNDS.z0 && z <= BOUNDS.z1) || inNew(x, z) || inPocket(x, z);
 
@@ -27,6 +27,7 @@ const GATES = [
   { name: 'THE NEW LANDS', color: '#9dff4f', town: [137, 33], far: [348, -6] },
 ];
 export const FLATS2 = [
+  [20, 232, 46],   // the Baum Fortress
   [HEAD[0], HEAD[1], 20], [PYRAMID[0], PYRAMID[1], 26], [HATCH[0], HATCH[1], 8], [TREE[0], TREE[1], 14], [DUCK[0], DUCK[1], 16], [CHESS[0], CHESS[1], 24],
   [STAIRS[0], STAIRS[1], 8], [STAIRS[0] + 12, STAIRS[1], 8], [STAIRS[0] + 26, STAIRS[1], 12], [WELL[0], WELL[1], 8], ...GATES.slice(0, 3).map((g) => [g.far[0], g.far[1], 8]),
 ];

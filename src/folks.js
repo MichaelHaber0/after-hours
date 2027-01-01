@@ -226,7 +226,7 @@ export function createFolks({ scene, player, ui, audio, toast, bubble, hits, sav
     put(sam.body, box(.3, .1, .28), dark, 0, 1.9, -.01); put(sam.body, box(.24, .08, .12), dark, .03, 1.95, .1).rotation.z = -.18; }
   stand(sam, 14, -7);
   let samTo = [-60, -7];
-  spot(sam, 2.8, 'Talk to Sammy Baum', talk(sam, ['You looking at the jaw? Everyone looks at the jaw.', 'I do not walk weird. Everybody else walks boring.', 'Mewing. Cannot talk. ...Okay, briefly.', 'Mogged. Sorry. It is not personal.']));
+  spot(sam, 2.8, 'Talk to Sammy Baum', talk(sam, ['No, you can\'t come in my house. You could chill on my porch tho.']));
 
   /* ----- Leq: rain frogs, all of them, every one named Leq ----- */
   const HOMES = [[31, 26], [56, 86], [-146, 27], [-34, 30]];

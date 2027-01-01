@@ -40,6 +40,7 @@ import { createToys } from './toys.js';
 import { createPortal } from './portal.js';
 import { createArmy } from './army.js';
 import { createDen } from './den.js';
+import { createBaum } from './baum.js';
 import { DELIS } from './delis.js';
 import { SHUL_PEACE } from './suburb.js';
 import { createVisions } from './visions.js';
@@ -1376,7 +1377,7 @@ const critters = createCritters({ scene, player: P, audio, ui, bubble, hits, sav
 const relics = createRelics({ scene, camera, player: P, ui, audio, hits, net, fight, animals, bubble, save, peaceful });
 const toys = createToys({ scene, camera, player: P, ui, audio });
 const portal = createPortal({ scene, player: P, ui, audio, hits, teleport,
-  ready: () => G.playing && !ui.open && !G.driving && !P.seat && !aboard() && !shift.active() && !G.blacked && !G.s.jail && !gulag.active && !G.abducted && !(G.chair > 0) });
+  ready: () => G.playing && !ui.open && !G.driving && !P.seat && !aboard() && !shift.active() && !G.blacked && !G.s.jail && !gulag.active && !G.abducted && !(G.chair > 0) && !(baum.stage > 0 && baum.stage < 6) && !(baum.punish > 0) });
 const army = createArmy({ scene, player: P, audio, ui, bubble, hits, addSolid, save, fight, peaceful,
   grabbable: () => G.playing && !G.driving && !aboard() && !shift.active() && !ui.open && !G.blacked && !G.s.jail && !G.afk && !gulag.active,
   busy: () => !!G.blacked || !!G.s.jail || !!G.afk || gulag.active });
@@ -1478,7 +1479,7 @@ function frame(dt) {
   wantedBar.style.display = playing && police.wanted && !ui.open ? 'block' : 'none';
   const fx = G.fx, D = G.opt.distort;
   let mv = { moving: false };
-  if (playing && !paused) { shift.update(dt); const mine = shift.move(dt, clock); if (mine) mv = mine; else if (abduct.busy) mv = abduct.drive(dt); else if (saucer.flying) saucer.fly(dt); else if (ride.active || aboard()) { /* carried by the car */ } else if (G.driving) { if (!ui.open) (G.driving.kind ? updateScoot : updateCar)(dt); } else mv = updatePlayer(dt); if (!mv.slide) { P.slide = null; P.lean = 0; } }
+  if (playing && !paused) { shift.update(dt); const mine = shift.move(dt, clock); if (mine) mv = mine; else if (abduct.busy) mv = abduct.drive(dt); else if (saucer.flying) saucer.fly(dt); else if (ride.active || aboard()) { /* carried by the car */ } else if (G.driving) { if (!ui.open) (G.driving.kind ? updateScoot : updateCar)(dt); } else mv = updatePlayer(dt); if (!mv.slide) { P.slide = null; P.lean = 0; } baum.guard(dt); }
   if (aboard() && (G.blacked || fight.ko > 0 || G.chair > 0 || shift.active() || saucer.flying)) carpool.drop();
   net.update(dt, clock);
   carpool.update(playing && !paused && !ui.open ? dt : 0);
@@ -1529,7 +1530,7 @@ function frame(dt) {
   updateLights(dt, camera.position);
   G.player = P; G.hooks.forEach((h) => h(dt, clock));
   arrowLook(dt);
-  updateChair(playing && !paused ? dt : 0); hoops.update(playing && !paused ? dt : 0, clock); billiards.update(playing ? dt : 0); casino.update(playing ? dt : 0); invites.update(dt); if (playing) { crew.update(paused ? 0 : dt); pals.update(paused ? 0 : dt); folks.update(paused ? 0 : dt); regulars.update(paused ? 0 : dt, clock); heist.update(paused ? 0 : dt); } bowling.update(playing && !paused ? dt : 0); xbox.update(dt); shrine?.update(playing && !paused ? dt : 0, clock, playing && !ui.open && !G.driving && !P.seat && !G.s.jail && !G.blacked && !G.afk && !gulag.active); jail.update(dt, playing && !paused && !G.blacked, !G.blacked && !G.s.dim && !G.hell && !G.s.hell && !gulag.active && !abduct.busy); wear(billiards.active ? document.getElementById('pool') : casino.active ? document.getElementById('casino') : null, clock); saucer.update(playing && !paused ? dt : 0, clock); abduct.update(playing && !paused ? dt : 0, clock); undertow.update(playing && !paused ? dt : 0, clock); gulag.update(playing && !paused ? dt : 0, clock); skin.update(playing && !paused ? dt : 0, clock); touch.update();
+  updateChair(playing && !paused ? dt : 0); hoops.update(playing && !paused ? dt : 0, clock); billiards.update(playing ? dt : 0); casino.update(playing ? dt : 0); invites.update(dt); if (playing) { crew.update(paused ? 0 : dt); pals.update(paused ? 0 : dt); folks.update(paused ? 0 : dt); regulars.update(paused ? 0 : dt, clock); heist.update(paused ? 0 : dt); baum.update(paused ? 0 : dt, clock); } bowling.update(playing && !paused ? dt : 0); xbox.update(dt); shrine?.update(playing && !paused ? dt : 0, clock, playing && !ui.open && !G.driving && !P.seat && !G.s.jail && !G.blacked && !G.afk && !gulag.active); jail.update(dt, playing && !paused && !G.blacked, !G.blacked && !G.s.dim && !G.hell && !G.s.hell && !gulag.active && !abduct.busy); wear(billiards.active ? document.getElementById('pool') : casino.active ? document.getElementById('casino') : null, clock); saucer.update(playing && !paused ? dt : 0, clock); abduct.update(playing && !paused ? dt : 0, clock); undertow.update(playing && !paused ? dt : 0, clock); gulag.update(playing && !paused ? dt : 0, clock); skin.update(playing && !paused ? dt : 0, clock); touch.update();
   updateNPCs(wdt, wclock);
   if (playing && !paused) { fight.update(dt, clock); social.update(dt, clock); guns.update(dt, clock); }
   trips.crowd(clock);
@@ -1555,12 +1556,12 @@ function frame(dt) {
   // effects
   const u = fxPass.uniforms; u.time.value = clock;
   const deep = playing ? caveDeep(P.pos.x, P.pos.z) : 0; G.gloom = deep; const cave = { wob: deep * .22, chr: deep * .4, hue: deep * .12, sat: deep * .35 };
-  for (const n of ['wob', 'chr', 'blur', 'hue', 'tun']) u[n].value = clamp((fx[n] || 0) * D + (G.weird?.[n] || 0) + (G.ill?.[n] || 0) + (G.trip?.[n] || 0) + (cave[n] || 0) + (G.zone?.[n] || 0), 0, 1.4) * (n === 'hue' || n === 'wob' ? 1 - (G.mode.toon || 0) : 1);
+  for (const n of ['wob', 'chr', 'blur', 'hue', 'tun']) u[n].value = clamp((fx[n] || 0) * D + (G.weird?.[n] || 0) + (G.ill?.[n] || 0) + (G.trip?.[n] || 0) + (G.house?.[n] || 0) + (cave[n] || 0) + (G.zone?.[n] || 0), 0, 1.4) * (n === 'hue' || n === 'wob' ? 1 - (G.mode.toon || 0) : 1);
   for (const n of ['toon', 'pixel', 'neon', 'ghost', 'vapor', 'noir', 'therm', 'sketch', 'matrix', 'kaleido', 'ocean', 'candy', 'disco', 'gold']) u[n].value = G.mode[n] || 0; u.res.value.set(renderer.domElement.width, renderer.domElement.height);
   for (const n of MAD) u[n].value = clamp(G.fx[n] || 0, -1.3, 1.3);
-  u.sat.value = clamp((fx.sat || 0) + (G.weird?.sat || 0) + (G.ill?.sat || 0) + (G.trip?.sat || 0) + cave.sat + (G.zone?.sat || 0), -.95, 1.1); u.green.value = G.ill?.green || 0; u.vig.value = clamp((fx.vig || 0) + (G.inhale || 0) * .22 + (G.ill?.vig || 0), 0, 1); u.bri.value = (fx.bri || 0) * D; u.warm.value = clamp(fx.warm || 0, 0, 1);
+  u.sat.value = clamp((fx.sat || 0) + (G.weird?.sat || 0) + (G.ill?.sat || 0) + (G.trip?.sat || 0) + (G.house?.sat || 0) + cave.sat + (G.zone?.sat || 0), -.95, 1.1); u.green.value = G.ill?.green || 0; u.vig.value = clamp((fx.vig || 0) + (G.inhale || 0) * .22 + (G.ill?.vig || 0), 0, 1); u.bri.value = (fx.bri || 0) * D; u.warm.value = clamp(fx.warm || 0, 0, 1);
   if (G.withdrawal === null && !playing) u.vig.value = .2;
-  const smear = (fx.trail || 0) * D + (G.weird?.trail || 0) + (G.ill?.trail || 0) + (G.trip?.trail || 0); trails.enabled = smear > .05; trails.uniforms.damp.value = clamp(.5 + smear * .4, 0, .93);
+  const smear = (fx.trail || 0) * D + (G.weird?.trail || 0) + (G.ill?.trail || 0) + (G.trip?.trail || 0) + (G.house?.trail || 0); trails.enabled = smear > .05; trails.uniforms.damp.value = clamp(.5 + smear * .4, 0, .93);
   audio.update(dt, {
     inside: isIn, forest: clamp((-P.pos.x - 110) / 50), beach: playing ? clamp((P.pos.x - 110) / 50) : 0, rain: G.rain, night: day < .3,
     club: playing ? (['Velvet Room', 'The Vault'].some((n) => inBox(G.places.find((p) => p.name === n), P.pos.x, P.pos.z)) ? .7 : clamp(1 - Math.min(G.club.door.distanceTo(P.pos), G.vault.door.distanceTo(P.pos)) / 40) * .5) : 0,
@@ -1580,7 +1581,9 @@ function loop(now) {
 }
 simulate(0); resize(); warmUp(); ui.menu(!!load(KEY));
 requestAnimationFrame(loop);
-window.__game = { get shrine() { return shrine; }, portal, army, den, fishing, critters, relics, toys, regulars, crew, invites, hoops, jail, heist, folks, pals, casino, voice, afk, xbox, bowling, gulag, shift, undertow, chest, nice, billiards, saucer, abduct, skin, sick,
+const baum = createBaum({ scene, player: P, ui, audio, bubble, addSolid, save, sit, travel: warp, cast: { baum: regulars.baum, sam: folks.sam } });
+{ const marks = G.questMarks; G.questMarks = () => [...marks(), ...baum.marks()]; }
+window.__game = { get shrine() { return shrine; }, baum, punch, portal, army, den, fishing, critters, relics, toys, regulars, crew, invites, hoops, jail, heist, folks, pals, casino, voice, afk, xbox, bowling, gulag, shift, undertow, chest, nice, billiards, saucer, abduct, skin, sick,
   G, height, social, guns, bag, visions, hell, circle, imp, traffic, trips, supers: SUPERS, ui, camera, renderer, frame, render: () => composer.render(), interact, useHeld, punch, fight, get geek() { return geek; }, animals, police, net,
   step(n = 1, dt = 1 / 30) { for (let i = 0; i < n; i++) frame(dt); composer.render(); },
   go(x, z, yaw = 0, pitch = 0) { teleport(x, z, yaw); P.pitch = pitch; }, keys, get target() { return target?.label(); },
