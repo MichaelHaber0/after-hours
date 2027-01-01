@@ -1583,7 +1583,7 @@ simulate(0); resize(); warmUp(); ui.menu(!!load(KEY));
 requestAnimationFrame(loop);
 const baum = createBaum({ scene, player: P, ui, audio, bubble, addSolid, save, sit, travel: warp, cast: { baum: regulars.baum, sam: folks.sam } });
 { const marks = G.questMarks; G.questMarks = () => [...marks(), ...baum.marks()]; }
-window.__game = { get shrine() { return shrine; }, baum, punch, portal, army, den, fishing, critters, relics, toys, regulars, crew, invites, hoops, jail, heist, folks, pals, casino, voice, afk, xbox, bowling, gulag, shift, undertow, chest, nice, billiards, saucer, abduct, skin, sick,
+window.__game = { get shrine() { return shrine; }, baum, portal, army, den, fishing, critters, relics, toys, regulars, crew, invites, hoops, jail, heist, folks, pals, casino, voice, afk, xbox, bowling, gulag, shift, undertow, chest, nice, billiards, saucer, abduct, skin, sick,
   G, height, social, guns, bag, visions, hell, circle, imp, traffic, trips, supers: SUPERS, ui, camera, renderer, frame, render: () => composer.render(), interact, useHeld, punch, fight, get geek() { return geek; }, animals, police, net,
   step(n = 1, dt = 1 / 30) { for (let i = 0; i < n; i++) frame(dt); composer.render(); },
   go(x, z, yaw = 0, pitch = 0) { teleport(x, z, yaw); P.pitch = pitch; }, keys, get target() { return target?.label(); },
