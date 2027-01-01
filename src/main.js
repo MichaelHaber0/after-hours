@@ -1355,7 +1355,7 @@ const pals = createPals({ scene, player: P, ui, audio, hits, save, bubble });
 { const chips = G.questChips, marks = G.questMarks; G.questChips = () => [...chips(), ...pals.chips()]; G.questMarks = () => [...marks(), ...pals.marks()]; }
 const heist = createHeist({ scene, player: P, ui, audio, toast: ui.toast, bubble, hits, save, keys, police, addSolid, teleport: (...a) => teleport(...a), warp: (...a) => warp(...a) });
 { const chips = G.questChips, marks = G.questMarks; G.questChips = () => [...chips(), ...heist.chips()]; G.questMarks = () => [...marks(), ...heist.marks()]; }
-const folks = createFolks({ scene, player: P, ui, audio, toast: ui.toast, bubble, hits, save, peers: () => net.peers(), addSolid,
+const folks = createFolks({ scene, player: P, ui, audio, toast: ui.toast, bubble, hits, save, peers: () => net.peers(), addSolid, sit,
   safe: () => inside() || inHouse(P.pos.x, P.pos.z) || ui.open || G.blacked || G.afk || !!G.s.jail || G.gulagDown || billiards.active || casino.active || bowling.active || xbox.active || hoops.active || G.carried || !!P.seat,
   lock: (s) => (G.lockT = s),
   /* Pearking's cut: up to three kinds of thing from your pockets and a bit of cash; keepsakes stay */

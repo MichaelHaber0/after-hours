@@ -35,7 +35,7 @@ export function swing(q, t, moving, amp = .7, rate = 8) {
   q.arms.forEach((l, i) => (l.rotation.x = a * (i ? 1 : -1) * .9));
 }
 
-export function createFolks({ scene, player, ui, audio, toast, bubble, hits, save, peers = () => [], others = [], addSolid, safe = () => false, rob, lock }) {
+export function createFolks({ scene, player, ui, audio, toast, bubble, hits, save, peers = () => [], others = [], addSolid, sit, safe = () => false, rob, lock }) {
   const free = (x, z) => height(x, z) > -.3 && !hits(x, z, .4, height(x, z) + .4, height(x, z) + 1.5).length;
   /* one step towards a point, sliding along walls; false once there or stuck */
   function walk(o, tx, tz, speed, dt) {
@@ -146,6 +146,13 @@ export function createFolks({ scene, player, ui, audio, toast, bubble, hits, sav
     wall(cx - w / 2, cx + w / 2, cz + d / 2 - .25, cz + d / 2 + .25);
     for (const k of [-1, 1]) { wall(cx + k * w / 2 - .25, cx + k * w / 2 + .25, cz - d / 2, cz + d / 2); wall(Math.min(cx + k * 1.3, cx + k * w / 2), Math.max(cx + k * 1.3, cx + k * w / 2), cz - d / 2 - .25, cz - d / 2 + .25); }
     for (let i = 0; i < 4; i++) { const s = new THREE.Mesh(box(1.1, .04, .5), std('#e0b80f')); s.position.set(cx + (i % 2 ? .25 : -.25), .03, cz - d / 2 - 1 - i * .9); s.rotation.y = i % 2 ? .4 : -.4; scene.add(s); }
+    {   // a bench out front, sausage like everything else
+      const bx = cx + 3.2, bz = cz - d / 2 - 1.5, link = new THREE.CapsuleGeometry(.11, 1.9, 4, 10), meat = std('#b5533c', { roughness: .32 });
+      for (const [y, z] of [[.52, -.24], [.52, 0], [.52, .22], [.85, .36], [1.12, .4]]) { put(scene, link, meat, bx, y, bz + z).rotation.z = Math.PI / 2; }
+      for (const k of [-.85, .85]) { put(scene, tube(.07, .5), std('#5a2416'), bx + k, .25, bz - .2); put(scene, tube(.07, 1.2), std('#5a2416'), bx + k, .6, bz + .38); }
+      addSolid({ x0: bx - 1.1, x1: bx + 1.1, y0: 0, y1: .6, z0: bz - .3, z1: bz + .45 });
+      G.interact.push({ pos: V(bx, .8, bz - .1), r: 2.2, label: () => "Sit on Levy's bench", act: () => sit(V(bx, 0, bz - .05), 0, 1.15) });
+    }
     const sign = textPlane("LEVY'S HOUSE", { w: 5, h: .8, color: '#ffe066', bg: '#5a2416', font: 'bold 120px Georgia' }); sign.position.set(cx, 3.2, cz - d / 2 - .3); sign.rotation.y = Math.PI; scene.add(sign);
     G.lights.push({ pos: V(cx, 2.8, cz), color: '#ffd0a0', intensity: 10, range: 11 });
     G.places.push({ name: "Levy's House", x0: cx - w / 2, x1: cx + w / 2, z0: cz - d / 2, z1: cz + d / 2, secret: false });
