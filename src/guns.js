@@ -33,6 +33,7 @@ export function createGuns({ scene, handScene, camera, player, hits, ui, audio, 
       if (off < radius + along * gun.cone) { at = along; best = { type, who }; }
     };
     for (const n of G.npcs) if (n.g.visible && !n.down) consider('npc', n, n.g.position, 1.15, .5);
+    for (const f of G.foes || []) if (f.g.visible && !(f.down > 0)) consider('foe', f, f.g.position, 1.15, .55);
     for (const a of animals.list) if (a.g.visible && !a.air) consider('animal', a, a.g.position, a.b.r * .8, a.b.r);
     for (const p of net.peers()) if (p.g.visible && !p.inside) consider('peer', p, p.g.position, 1.15, .55);
     for (const w of G.weirdos) if (w.g.visible && w.g.parent?.visible) consider('weirdo', w, w.g.position, 1, .6);

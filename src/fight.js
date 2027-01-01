@@ -28,6 +28,7 @@ export function createFight({ player, hits, ui, audio, police, animals, net, bub
       if (d - dot < score) { score = d - dot; best = { type, who }; }
     };
     for (const n of G.npcs) if (n.g.visible && !n.down) consider('npc', n, n.g.position);
+    for (const f of G.foes || []) if (f.g.visible && !(f.down > 0)) consider('foe', f, f.g.position);
     for (const a of animals.list) if (a.g.visible && !a.air) consider('animal', a, a.g.position, a.b.r);
     for (const p of net.peers()) if (p.g.visible && !p.inside) consider('peer', p, p.g.position);
     for (const w of G.weirdos) if (w.g.visible && w.g.parent?.visible) consider('weirdo', w, w.g.position, .2);
@@ -104,6 +105,7 @@ export function createFight({ player, hits, ui, audio, police, animals, net, bub
   /* hit by a pellet: nobody dies, they drop for a while and get back up */
   function shot(t, power) {
     const w = t.who;
+    if (t.type === 'foe') return w.hit(power);
     if (t.type === 'weirdo' || w.kind && t.type === 'npc') { bubble(w, say(['Cute.', 'Ow. Just kidding.', 'I collect those.'])); return; }
     if (t.type === 'animal') { if (w.kind === 'bear' || w.kind === 'gorilla') bubble(w, 'GRRR.'); else animals.scare(w); audio.play(w.b.sound); return; }
     w.stagger = .3; w.hp = (w.hp ?? (w.role === 'cop' ? 4 : w.role === 'bouncer' || w.role === 'guard' ? 4 : 2)) - power;
@@ -123,6 +125,7 @@ export function createFight({ player, hits, ui, audio, police, animals, net, bub
     if (t.type === 'npc') hitPerson(t.who);
     else if (t.type === 'animal') hitAnimal(t.who);
     else if (t.type === 'weirdo') hitWeirdo(t.who);
+    else if (t.type === 'foe') t.who.hit(1);
     else { t.who.flinch = .3; net.punch(t.who.id); police.crime('Assault'); }
     return true;
   }

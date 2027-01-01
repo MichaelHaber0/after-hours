@@ -6,10 +6,10 @@ import { LANDS } from './newterrain.js';
 const W = 1100, H = 620;
 let view = { x: 0, z: 0, s: 2 };
 
-export function bigMap(ui, panel, $) {
+export function bigMap(ui, panel, $, pick) {
   const p0 = G.player.pos, off = p0.x < -1000;
   view = off ? { x: -20, z: 0, s: 2 } : { x: p0.x, z: p0.z, s: p0.x < -270 || p0.x > 225 || Math.abs(p0.z) > 135 ? 1.1 : 2.4 };
-  ui.show('map', panel('Cedar Falls', `<p class="row maprow"><button id="mme">Me</button><button id="m0">Town</button><button id="m1">Whole world</button><button id="mout">−</button><button id="min">+</button><button id="mclr">Clear waypoints</button></p><canvas id="mapc" width="${W}" height="${H}"></canvas><p class="muted">Click the map to drop a waypoint (up to 5); click a pin to remove it. The route shows on your minimap. Drag to move, scroll or pinch to zoom. ! job · blue target · X buried cash · ★ supercar. J opens the quest log.</p>`));
+  ui.show('map', panel(pick ? 'Where should the portal go?' : 'Cedar Falls', `<p class="row maprow"><button id="mme">Me</button><button id="m0">Town</button><button id="m1">Whole world</button><button id="mout">−</button><button id="min">+</button><button id="mclr">Clear waypoints</button></p><canvas id="mapc" width="${W}" height="${H}"></canvas><p class="muted">${pick ? 'Click or tap any spot and a portal opens there. Drag to move, scroll or pinch to zoom.' : 'Click the map to drop a waypoint (up to 5); click a pin to remove it. The route shows on your minimap. Drag to move, scroll or pinch to zoom. ! job · blue target · X buried cash · ★ supercar. J opens the quest log.'}</p>`));
   const cv = $('#mapc'), x = cv.getContext('2d');
   const X = (v) => (v - view.x) * view.s + W / 2, Z = (v) => (v - view.z) * view.s + H / 2;
   const world = (a, b) => [view.x + (a - W / 2) / view.s, view.z + (b - H / 2) / view.s];
@@ -57,6 +57,7 @@ export function bigMap(ui, panel, $) {
 
   const zoom = (f, a = W / 2, b = H / 2) => { const [wx, wz] = world(a, b); view.s = Math.max(.36, Math.min(7, view.s * f)); view.x = wx - (a - W / 2) / view.s; view.z = wz - (b - H / 2) / view.s; draw(); };
   const tap = (a, b) => {
+    if (pick) return pick(...world(a, b));
     const way = G.way; if (!way) return;
     const i = way.list.findIndex(([wx, wz]) => Math.hypot(X(wx) - a, Z(wz) - 17 - b) < 18);
     if (i >= 0) way.removeAt(i);
@@ -83,5 +84,6 @@ export function bigMap(ui, panel, $) {
   $('#m1').onclick = () => jump({ x: 430, z: 0, s: .41 });
   $('#min').onclick = () => zoom(1.4); $('#mout').onclick = () => zoom(1 / 1.4);
   $('#mclr').onclick = () => { G.way?.clear(); draw(); };
+  if (pick) $('#mclr').style.display = 'none';
   draw();
 }

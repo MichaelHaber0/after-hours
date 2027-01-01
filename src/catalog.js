@@ -285,4 +285,16 @@ add({ cat: 'Relic', shops: [], keep: true, fx: {} }, [
   ['webslingers', 'Web Slingers', 'HOMEMADE', 0, '#d9dde4', '#22e6ff', 'Two wrist gadgets. Click to fire a line and swing on it.', { use: 'web', model: 'webs' }],
 ]);
 
+/* cooked up in Fort Snack's field lab. All pretend. */
+add({ cat: 'Army', shops: ['army'], use: 'eat', onset: 2, tox: 5, fx: {} }, [
+  ['sgtsnack', 'Drill Sergeant Gummies', 'FORT SNACK', 30, '#4f7a3a', '#ffd23f', 'You will run everywhere and salute things.', { dur: 60, model: 'pouch', fx: { speed: .7, stam: 1, chr: .25 } }],
+  ['nightowl', 'Night Ops Drops', 'FORT SNACK', 35, '#0f2a18', '#8aff5a', 'Everything goes neon, like you are on a mission.', { dur: 70, model: 'vial', use: 'drink', fx: { neon: 1, sat: .2 } }],
+  ['tankfudge', 'Tank Fudge', 'FORT SNACK', 55, '#4a3020', '#c8ff6a', 'One square and you are the size of a tank.', { dur: 45, model: 'bar', fx: { giant: 1 } }],
+  ['camocandy', 'Camo Candy', 'FORT SNACK', 60, '#566038', '#b9a77a', 'So well camouflaged that walls forget you are there.', { dur: 25, model: 'pouch', fx: { ghost: 1 } }],
+  ['jetfizz', 'Paratrooper Fizz', 'FORT SNACK', 40, '#1c4e80', '#ffffff', 'Jump like the chute is already open.', { dur: 60, model: 'can', use: 'drink', fx: { moon: 1, fov: 6, speed: .2 } }],
+]);
+add({ use: 'portal', cat: 'Gadget', shops: ['guns'], model: 'portalgun', keep: true, fx: {} }, [
+  ['portalgun', 'Portal Popper', 'HOMEBREW', 600, '#3a3550', '#ff9a1f', 'Pick any spot on the map, then walk through. Click or F.', {}],
+]);
+
 export const ITEM = Object.fromEntries(ITEMS.map((i) => [i.id, i]));

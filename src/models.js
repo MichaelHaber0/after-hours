@@ -208,6 +208,13 @@ export function makeModel(it) {
       if (it.id === 'swordfish') { const bill = mesh(new THREE.ConeGeometry(.008, .1, 6), skin, .13, .065, 0); bill.rotation.z = -Math.PI / 2; add(bill); }
       break;
     }
+    case 'portalgun': {
+      const shell = std({ color: it.c1, metalness: .6, roughness: .35 }), lamp = std({ color: it.c2, emissive: it.c2, emissiveIntensity: 1.6 }), dark = std({ color: '#1b1b22', roughness: .7 });
+      const coil = mesh(new THREE.TorusGeometry(.028, .007, 8, 18), lamp, .085, .07, 0); coil.rotation.y = Math.PI / 2;
+      add(box(.13, .06, .055, shell, 0, .07, 0, .014), box(.035, .08, .032, dark, -.035, .005, 0, .006), coil, mesh(new THREE.SphereGeometry(.02, 10, 8), lamp, -.01, .112, 0), cyl(.012, .02, dark, .096));
+      coil.position.x = .085;
+      break;
+    }
     case 'hammer': {
       const iron = std({ color: it.c1, metalness: .85, roughness: .35 }), gold = std({ color: it.c2, metalness: .9, roughness: .3 }), grip = std({ color: '#5a3a22', roughness: .8 });
       add(cyl(.012, .1, grip, -.01), box(.11, .064, .064, iron, 0, .12, 0, .008), box(.014, .068, .068, gold, -.04, .12, 0, .004), box(.014, .068, .068, gold, .04, .12, 0, .004), mesh(new THREE.TorusGeometry(.012, .003, 6, 12), gold, 0, -.012, 0));

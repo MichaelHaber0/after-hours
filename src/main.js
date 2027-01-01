@@ -37,6 +37,9 @@ import { createFishing } from './fishing.js';
 import { createCritters } from './critters.js';
 import { createRelics } from './relics.js';
 import { createToys } from './toys.js';
+import { createPortal } from './portal.js';
+import { createArmy } from './army.js';
+import { createDen } from './den.js';
 import { DELIS } from './delis.js';
 import { SHUL_PEACE } from './suburb.js';
 import { createVisions } from './visions.js';
@@ -345,6 +348,7 @@ function useHeld() {
   if (!it.use) return ui.toast('You can sell that, not use it.');
   if (it.use === 'gun') return guns.shoot();
   if (it.use === 'hammer') return relics.lightning();
+  if (it.use === 'portal') return portal.aim();
   if (it.use === 'web') return relics.shootWeb();
   if (it.use === 'firework') { toys.launch(); const slot = G.s.inv[it.id]; slot.left = (slot.left ?? it.charges) - 1; if (slot.left <= 0) take(it.id); return; }
   if (G.driving && ['Alcohol', 'Cannabis', 'Salvia', 'Mystery'].includes(it.cat)) return ui.toast('Not while driving.');
@@ -929,7 +933,7 @@ const shift = createShift({ scene, camera, player: P, keys, hits, ui, audio, bub
 const animals = createAnimals({ scene, player: P, hits, audio, bubble: (a, text) => bubble(a, text) });
 const fight = createFight({ player: P, hits, ui, audio, police, animals, bubble: (n, text) => bubble(n, text), net: { peers: () => net.peers(), punch: (id) => net.punch(id) } });
 /* left click: only with both hands free and your feet on the ground */
-function punch() { if (G.abducted || fishing.active) return; if (relics.holding() && G.playing && !ui.open && !G.driving) return relics.holding() === 'mjolnir' ? relics.throwHammer() : relics.shootWeb(); if (gulag.active) return gulag.attack(); if (saucer.flying) return saucer.fire(); if (G.playing && !G.api.hoops.active && !ui.open && !G.driving && !carpool.seated && !P.seat && !using && !G.blacked && !G.s.jail?.court && !shift.active() && !(G.hurl > 0) && !(G.chair > 0)) { if (guns.armed()) { guns.shoot(); bag.hit(1.4); imp.hit(); } else if (fight.punch()) { bag.hit(); imp.hit(); } } }
+function punch() { if (G.abducted || fishing.active) return; if (G.s.held === 'portalgun' && G.s.inv.portalgun && G.playing && !ui.open && !G.driving) return portal.aim(); if (relics.holding() && G.playing && !ui.open && !G.driving) return relics.holding() === 'mjolnir' ? relics.throwHammer() : relics.shootWeb(); if (gulag.active) return gulag.attack(); if (saucer.flying) return saucer.fire(); if (G.playing && !G.api.hoops.active && !ui.open && !G.driving && !carpool.seated && !P.seat && !using && !G.blacked && !G.s.jail?.court && !shift.active() && !(G.hurl > 0) && !(G.chair > 0)) { if (guns.armed()) { guns.shoot(); bag.hit(1.4); imp.hit(); } else if (fight.punch()) { bag.hit(); imp.hit(); } } }
 let geek = null;
 const wantedBar = document.createElement('div'); wantedBar.id = 'wanted'; wantedBar.textContent = '🚔 WANTED — run or get out of sight'; document.body.appendChild(wantedBar);
 /* caught: your pockets are emptied and you are dropped back at your own apartment */
@@ -1371,7 +1375,13 @@ const critters = createCritters({ scene, player: P, audio, ui, bubble, hits, sav
   grabbable: () => G.playing && !G.driving && !aboard() && !P.seat && !shift.active() && !ui.open && !G.blacked && !G.s.jail && !G.afk && !gulag.active && !fishing.active && !(G.lockT > 0) });
 const relics = createRelics({ scene, camera, player: P, ui, audio, hits, net, fight, animals, bubble, save, peaceful });
 const toys = createToys({ scene, camera, player: P, ui, audio });
-{ const marks = G.questMarks; G.questMarks = () => [...marks(), ...regulars.marks(), ...critters.marks(), ...relics.marks(), ...DELIS.map((d) => ({ x: d.x, z: d.z - 4, ch: '$', color: d.color, label: d.name }))]; }
+const portal = createPortal({ scene, player: P, ui, audio, hits, teleport,
+  ready: () => G.playing && !ui.open && !G.driving && !P.seat && !aboard() && !shift.active() && !G.blacked && !G.s.jail && !gulag.active && !G.abducted && !(G.chair > 0) });
+const army = createArmy({ scene, player: P, audio, ui, bubble, hits, addSolid, save, fight, peaceful,
+  grabbable: () => G.playing && !G.driving && !aboard() && !shift.active() && !ui.open && !G.blacked && !G.s.jail && !G.afk && !gulag.active,
+  busy: () => !!G.blacked || !!G.s.jail || !!G.afk || gulag.active });
+const den = createDen({ scene, player: P, ui, audio, addSolid, save });
+{ const marks = G.questMarks; G.questMarks = () => [...marks(), ...regulars.marks(), ...critters.marks(), ...relics.marks(), ...army.marks(), ...DELIS.map((d) => ({ x: d.x, z: d.z - 4, ch: '$', color: d.color, label: d.name }))]; }
 /* what the town does when you have had the odd sweets: stretched, flattened */
 let shaped = 0;
 function reshape() {
@@ -1510,7 +1520,7 @@ function frame(dt) {
   cull(camera.position);
   trips.update(playing && !paused ? dt : 0, clock, G.fx, camera, playing);
   { const step = playing && !paused ? dt : 0;
-    critters.update(step, clock); relics.update(step, clock); fishing.update(step, clock); toys.update(step, keys, !G.driving && !P.seat && !shift.active()); reshape();
+    critters.update(step, clock); army.update(step, clock); den.update(step, clock); portal.update(step, clock); relics.update(step, clock); fishing.update(step, clock); toys.update(step, keys, !G.driving && !P.seat && !shift.active()); reshape();
     const turn = G.mode.flip > .5 ? ' rotate(180deg)' : '', swap = G.mode.looking > .5 ? ' scaleX(-1)' : '', css = (turn + swap).trim();
     if (canvas.style.transform !== css && (css || canvas.flipped)) { canvas.style.transform = css; canvas.flipped = !!css; } }
   const isIn = P.pos.x < -1000 || inAlley(P.pos.x, P.pos.z) || inside() || (inHouse(P.pos.x, P.pos.z) && P.pos.y < 16.5), day = sky.update(G.s.time, camera.position, clock, dt, isIn, playing ? caveDeep(P.pos.x, P.pos.z) : 0);
@@ -1570,7 +1580,7 @@ function loop(now) {
 }
 simulate(0); resize(); warmUp(); ui.menu(!!load(KEY));
 requestAnimationFrame(loop);
-window.__game = { get shrine() { return shrine; }, fishing, critters, relics, toys, regulars, crew, invites, hoops, jail, heist, folks, pals, casino, voice, afk, xbox, bowling, gulag, shift, undertow, chest, nice, billiards, saucer, abduct, skin, sick,
+window.__game = { get shrine() { return shrine; }, portal, army, den, fishing, critters, relics, toys, regulars, crew, invites, hoops, jail, heist, folks, pals, casino, voice, afk, xbox, bowling, gulag, shift, undertow, chest, nice, billiards, saucer, abduct, skin, sick,
   G, height, social, guns, bag, visions, hell, circle, imp, traffic, trips, supers: SUPERS, ui, camera, renderer, frame, render: () => composer.render(), interact, useHeld, punch, fight, get geek() { return geek; }, animals, police, net,
   step(n = 1, dt = 1 / 30) { for (let i = 0; i < n; i++) frame(dt); composer.render(); },
   go(x, z, yaw = 0, pitch = 0) { teleport(x, z, yaw); P.pitch = pitch; }, keys, get target() { return target?.label(); },

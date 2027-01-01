@@ -7,7 +7,7 @@ import { give, take } from './sim.js';
 import { hint, PERSONA } from './npc.js';
 
 const $ = (s) => document.querySelector(s);
-const SHOPS = { quik: 'QuikStop', smoke: 'Haze House', liquor: 'Bottle & Barrel', pharm: 'Cedar Pharmacy', disp: 'Verdant Dispensary', diner: "Rosie's Diner", pawn: 'Second Chance Pawn', guns: 'Iron Sights Gun Store', cinema: 'Starlite Concessions', gas: 'uaua', club: 'Velvet Room Bar', vend: 'Vending Machine', corner: 'Corner Deli', black: 'Black Market', trench: "Trenchcoat Tony's Coat", whisper: "Whisper's Cooler", dot: "Dizzy Dot's Trunk", fizz: "Dr. Fizz's Trip Cart" };
+const SHOPS = { quik: 'QuikStop', smoke: 'Haze House', liquor: 'Bottle & Barrel', pharm: 'Cedar Pharmacy', disp: 'Verdant Dispensary', diner: "Rosie's Diner", pawn: 'Second Chance Pawn', guns: 'Iron Sights Gun Store', cinema: 'Starlite Concessions', gas: 'uaua', club: 'Velvet Room Bar', vend: 'Vending Machine', corner: 'Corner Deli', army: 'Army Quartermaster', black: 'Black Market', trench: "Trenchcoat Tony's Coat", whisper: "Whisper's Cooler", dot: "Dizzy Dot's Trunk", fizz: "Dr. Fizz's Trip Cart" };
 /* what each street dealer carries (all of it invented) */
 const DEALERS = { trench: ['pistol', 'unknown', 'caps', 'driftglass', 'prismtabs', 'slowsyrup', 'bigbean'], whisper: ['salvia', 'prismtabs', 'heartbeats', 'nitro', 'phantom', 'neonwire'], dot: ['unknown', 'salvia', 'nitro', 'static', 'heartbeats', 'caps', 'toondrops', 'pixelpop'] };
 const stockOf = (id) => ITEMS.filter((i) => (id === 'vend' ? ['water', 'volt', 'chips', 'choc'].includes(i.id) : DEALERS[id] ? DEALERS[id].includes(i.id) : i.shops.includes(id)));
@@ -77,7 +77,7 @@ export function createUI(studio) {
     opts.push(['Bye', done]);
     ui.choice(`${n.name} <span class="muted">· ${n.tag ? n.tag : n.lines ? (n.shop ? 'shady dealer' : 'unexplained') : n.fixed ? n.role : n.persona}</span>`, line, opts);
   };
-  ui.map = () => bigMap(ui, panel, $);
+  ui.map = (pick) => bigMap(ui, panel, $, pick);
   const keys = [['WASD', 'Move'], ['Mouse', 'Look (click to capture, or drag)'], ['Arrow keys', 'Look around too'], ['Y', 'Join a game from the pop-up'], ['Shift', 'Sprint'], ['Space', 'Jump'], ['C', 'Hold to slide · crouch'], ['E', 'Interact · enter/exit car · stand up'], ['Left click', 'Punch · shoot when a gun is out'], ['Q', 'Pass what you are holding to whoever you face'], ['F', 'Use the item in your hand · hold to puff longer (10s on a vape = blinker)'], ['Tab / I', 'Inventory'], ['M', 'Map'], ['V', 'Dance'], ['J', 'Quest log'], ['N', 'Join an open Gulag fight'], ['L', 'Flashlight'], ['G', 'Drop held item'], ['X', 'Empty your hand (back to inventory)'], ['T', 'Mute / unmute your mic (nearby players hear you)'], ['H', 'Horn'], ['Esc', 'Pause']];
   ui.controls = (back) => { ui.show('controls', panel('Controls', `<div class="keys">${(isTouch() ? touchHelp : keys).map(([k, v]) => `<kbd>${k}</kbd><span>${v}</span>`).join('')}</div><p style="margin-top:14px"><button id="back">Back</button></p>`, true)); $('#back').onclick = back; };
   /* Safari on iPhone can't go full screen by itself; a Home Screen icon opens the game with no address bar */

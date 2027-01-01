@@ -72,7 +72,7 @@ export function createRelics({ scene, camera, player, ui, audio, hits, net, figh
     }
     return { at: V(o.x + fwd.x * range, o.y + fwd.y * range, o.z + fwd.z * range), solid: false };
   }
-  const targets = () => [...G.npcs.filter((n) => n.g.visible && !n.down && n.role !== 'audience').map((n) => ['npc', n]), ...animals.list.filter((a) => a.g.visible && !a.air).map((a) => ['animal', a])];
+  const targets = () => [...(G.foes || []).filter((f) => f.g.visible && !(f.down > 0)).map((f) => ['foe', f]), ...G.npcs.filter((n) => n.g.visible && !n.down && n.role !== 'audience').map((n) => ['npc', n]), ...animals.list.filter((a) => a.g.visible && !a.air).map((a) => ['animal', a])];
   const smack = (p, r, power) => { for (const [type, who] of targets()) if (who.g.position.distanceTo(p) < r && !peaceful(who.g.position.x, who.g.position.z)) fight.shot({ type, who }, power); };
   function throwHammer() {
     if (thrown || cool > 0) return;
