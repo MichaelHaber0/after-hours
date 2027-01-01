@@ -1011,12 +1011,22 @@ function randomEvent() {
 
 /* ---------- save / load / start ---------- */
 function save() { if (!G.playing) return; const o = shift.origin(), p = o?.pos || G.abductFrom || P.pos; store(KEY, { s: G.s, pos: [p.x, p.z], yaw: o ? o.yaw : P.yaw, job: G.job || null }); }
+/* one bad entry in a save must never lock somebody out of their own game */
+function mend(s) {
+  const inv = s.inv || {}; for (const id in inv) if (!ITEM[id] || !inv[id]) delete inv[id];
+  s.inv = inv; if (!inv[s.held]) s.held = null;
+  s.active = (s.active || []).filter((a) => a && ITEM[a.id]);
+  s.stats = s.stats || {}; for (const [k, v] of Object.entries(freshState().stats)) if (!Number.isFinite(s.stats[k])) s.stats[k] = v;
+  if (!Number.isFinite(s.cash)) s.cash = 250;
+  return s;
+}
 function start(cont) {
   const data = cont && load(KEY);
-  G.s = data ? Object.assign(freshState(), data.s) : freshState(); G.job = data?.job || null; G.rain = false;
+  G.s = data ? mend(Object.assign(freshState(), data.s)) : freshState(); G.job = data?.job || null; G.rain = false;
   if (data && !data.s.hp2) G.s.stats.health = Math.min(200, G.s.stats.health * 2); G.s.hp2 = 1;   // the health bar doubled
   hoops.cancel(true); billiards.cancel(true); casino.cancel(true); heist.cancel(); bowling.cancel(); xbox.cancel(); saucer.cancel(); abduct.cancel(); skin.cancel(); gulag.cancel(); shift.stop(); quests.reset(); police.clear(); sick.clear(); fight.reset(); G.chair = 0;
-  teleport(...(data ? data.pos : [82, 6]), data ? data.yaw : Math.PI / 2);
+  const where = data?.pos?.every?.(Number.isFinite) ? data.pos : [82, 6];
+  teleport(where[0], where[1], Number.isFinite(data?.yaw) ? data.yaw : Math.PI / 2);
   resetPickups(); G.playing = true; ui.close(); audio.init(); audio.setVolume(G.opt.vol); lock(); heldId = undefined;
   if (!data) { ui.toast('Welcome to Cedar Falls. You have $250 and a long evening.'); setTimeout(() => ui.toast('E interacts. Tab opens your pockets. M opens the map.'), 1500); setTimeout(() => ui.toast('Head west down Main Street to the shops — or take the red car, or a green Scoot.'), 5200); }
 }
@@ -1577,7 +1587,8 @@ Object.assign(G.api, { acUp: () => shrine.up(), acDown: () => shrine.down(), acT
 function loop(now) {
   if (!G.frozen) requestAnimationFrame(loop);
   const dt = Math.min(.05, (now - last) / 1000 || .016); last = now;
-  frame(dt); if (!xbox.active) composer.render();   // the town is not on screen while you play
+  try { frame(dt); } catch (e) { setTimeout(() => { throw e; }); }   // show it, but keep drawing
+  if (!xbox.active) composer.render();   // the town is not on screen while you play
 }
 simulate(0); resize(); warmUp(); ui.menu(!!load(KEY));
 requestAnimationFrame(loop);
