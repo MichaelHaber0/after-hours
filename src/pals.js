@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { G, V, pick, rr } from './util.js';
 import { height } from './world.js';
+import { give } from './sim.js';
 
 const CALF_SPOTS = [[152, 8, 'near the pier'], [-146, 34, 'by Mirror Lake'], [-150, -74, 'by the old radio tower'], [-150, 54, 'at the pine campsite'], [0, -72, 'up at Cedar College'], [-36, -46, 'behind the cinema'],
   [-80, 98, "on Alc's lawn"], [134, -52, 'down on Driftwood Beach'], [21, -47, 'by the basketball court'], [26, 30, 'in Fountain Park'], [-92, 34, 'out by the gun store'], [66, 70, 'behind the casino']];
@@ -96,6 +97,14 @@ export function createPals({ scene, player, ui, audio, hits, save, bubble }) {
 
   const carl = buildCarl(); scene.add(carl.g);
   const ari = buildAri(); scene.add(ari.g);
+  const poops = [], ironMat = std('#8c939c', { metalness: .85, roughness: .35 });
+  let ironIn = 4;
+  function ironPoop() {
+    const g = new THREE.Group();
+    [[.2, .07], [.15, .18], [.1, .27]].forEach(([r, y]) => put(g, new THREE.TorusGeometry(r * .7, r * .45, 10, 20), ironMat, 0, y, 0).rotation.x = Math.PI / 2);
+    put(g, new THREE.ConeGeometry(.06, .15, 10), ironMat, .015, .38, 0);
+    scene.add(g); return g;
+  }
   const calves = [0, 1].map(() => { const c = calf(); c.add(label('a calf?', '#ffd23f', 1.35, 1.6)); c.visible = false; scene.add(c); return c; });
   const bags = Array.from({ length: BAGS }, () => { const b = buildBag(); b.visible = false; scene.add(b); return b; });
   let carlPos = null, clock = 0, carlSaid = 6, ariSaid = 3;
@@ -164,6 +173,14 @@ export function createPals({ scene, player, ui, audio, hits, save, bubble }) {
     ari.arms.forEach((l, i) => (l.rotation.x = s * (i ? -1 : 1) * 1.1));
     ari.body.position.y = Math.abs(Math.cos(clock * 11)) * .08; ari.body.rotation.x = .16;
     ariSpot.pos.set(ari.g.position.x, ari.g.position.y + 1.3, ari.g.position.z);
+    /* he is made of iron, and so is what he leaves behind */
+    if ((ironIn -= dt) <= 0 && near(ari.g.position, 70)) {
+      ironIn = rr(5, 9);
+      const m = poops.length < 12 ? ironPoop() : poops.shift();
+      m.position.set(ari.g.position.x - Math.sin(ari.g.rotation.y) * .8, ari.g.position.y, ari.g.position.z - Math.cos(ari.g.rotation.y) * .8); m.visible = true; poops.push(m);
+      if (near(ari.g.position, 30)) { audio.play('thud'); bubble({ g: ari.g }, pick(['CLANK.', 'PLOP. CLANG.', 'IRON DELIVERY!', 'THAT ONE HAD RUST IN IT!'])); }
+    }
+    for (const m of poops) if (m.visible && !G.driving && near(m.position, 1)) { m.visible = false; give('ironpoop'); audio.play('cash'); ui.toast('You picked up an Iron Poop. Worth $25 at any shop.'); save(); }
     if (near(ari.g.position, 12) && (ariSaid -= dt) <= 0) { ariSaid = rr(6, 11); bubble({ g: ari.g }, pick(['CANNOT STOP!', 'CLANK CLANK CLANK!', 'KEEP UP!', 'MONEY! DOUBLE MONEY!'])); }
 
     /* things lying around: walk into them */

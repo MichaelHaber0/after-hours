@@ -208,6 +208,12 @@ export function makeModel(it) {
       if (it.id === 'swordfish') { const bill = mesh(new THREE.ConeGeometry(.008, .1, 6), skin, .13, .065, 0); bill.rotation.z = -Math.PI / 2; add(bill); }
       break;
     }
+    case 'ironpoop': {
+      const iron = std({ color: it.c1, metalness: .9, roughness: .35 });
+      [[.055, .02], [.042, .048], [.028, .072]].forEach(([r, y]) => { const ring = mesh(new THREE.TorusGeometry(r * .7, r * .45, 10, 20), iron, 0, y, 0); ring.rotation.x = Math.PI / 2; add(ring); });
+      add(mesh(new THREE.ConeGeometry(.018, .04, 10), iron, .004, .105, 0));
+      break;
+    }
     case 'portalgun': {
       const shell = std({ color: it.c1, metalness: .6, roughness: .35 }), lamp = std({ color: it.c2, emissive: it.c2, emissiveIntensity: 1.6 }), dark = std({ color: '#1b1b22', roughness: .7 });
       const coil = mesh(new THREE.TorusGeometry(.028, .007, 8, 18), lamp, .085, .07, 0); coil.rotation.y = Math.PI / 2;

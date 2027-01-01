@@ -12,7 +12,7 @@ const SHOPS = { quik: 'QuikStop', smoke: 'Haze House', liquor: 'Bottle & Barrel'
 const DEALERS = { trench: ['pistol', 'unknown', 'caps', 'driftglass', 'prismtabs', 'slowsyrup', 'bigbean'], whisper: ['salvia', 'prismtabs', 'heartbeats', 'nitro', 'phantom', 'neonwire'], dot: ['unknown', 'salvia', 'nitro', 'static', 'heartbeats', 'caps', 'toondrops', 'pixelpop'] };
 const stockOf = (id) => ITEMS.filter((i) => (id === 'vend' ? ['water', 'volt', 'chips', 'choc'].includes(i.id) : DEALERS[id] ? DEALERS[id].includes(i.id) : i.shops.includes(id)));
 export const price = (it, shop) => (shop === 'club' && G.happy > 0 ? Math.ceil(it.price / 2) : shop === 'vend' ? it.price + 1 : it.price);
-const sellPrice = (it, shop) => it.cat === 'Fish' ? it.price : Math.max(1, Math.floor(it.price * (it.id === 'tape' ? (shop === 'pawn' ? 1 : .5) : shop === 'pawn' ? .65 : shop === 'black' || DEALERS[shop] ? .8 : .45)));
+const sellPrice = (it, shop) => it.cat === 'Fish' || it.cat === 'Scrap' ? it.price : Math.max(1, Math.floor(it.price * (it.id === 'tape' ? (shop === 'pawn' ? 1 : .5) : shop === 'pawn' ? .65 : shop === 'black' || DEALERS[shop] ? .8 : .45)));
 
 export function createUI(studio) {
   const modal = $('#modal');

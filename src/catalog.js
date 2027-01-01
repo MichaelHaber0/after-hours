@@ -297,4 +297,8 @@ add({ use: 'portal', cat: 'Gadget', shops: ['guns'], model: 'portalgun', keep: t
   ['portalgun', 'Portal Popper', 'HOMEBREW', 600, '#3a3550', '#ff9a1f', 'Pick any spot on the map, then walk through. Click or F.', {}],
 ]);
 
+add({ cat: 'Scrap', shops: [], model: 'ironpoop', fx: {} }, [
+  ['ironpoop', 'Iron Poop', 'ARI BAUM', 25, '#8c939c', '#d8dde4', 'Solid iron. Do not ask. Any shop pays scrap price for it.', {}],
+]);
+
 export const ITEM = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
